@@ -1,6 +1,6 @@
 {
   "name": "opencode-feishu-remote",
-  "version": "1.3.6",
+  "version": "1.3.7",
   "description": "OpenCode 飞书远程插件：把 TUI 的能力延伸到飞书",
   "type": "module",
   "homepage": "https://github.com/NGC13009/OpenCode-feishu-remote",

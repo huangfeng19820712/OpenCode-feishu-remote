@@ -1,7 +1,7 @@
 # opencode-feishu-remote：使用飞书操作本地Open Code实现远程加班
 
 [![GitHub](https://img.shields.io/badge/GitHub-NGC13009%2FOpenCode--feishu--remote-181717?logo=github)](https://github.com/NGC13009/OpenCode-feishu-remote)
-[![npm](https://img.shields.io/npm/v/@fhuang/opencode-feishu-remote?logo=npm&label=npm)](https://www.npmjs.com/package/@fhuang/opencode-feishu-remote)
+[![npm](https://img.shields.io/badge/npm-%40huangfeng19820712%2Fopencode--feishu--remote-blue?logo=github)](https://github.com/huangfeng19820712/OpenCode-feishu-remote/pkgs/npm/opencode-feishu-remote)
 [![tag](https://img.shields.io/github/v/tag/NGC13009/OpenCode-feishu-remote?label=tag&logo=github)](https://github.com/NGC13009/OpenCode-feishu-remote/releases)
 [![CI/CD](https://img.shields.io/github/actions/workflow/status/NGC13009/OpenCode-feishu-remote/publish.yml?label=CI%2FCD&logo=githubactions)](https://github.com/NGC13009/OpenCode-feishu-remote/actions/workflows/publish.yml)
 [![license](https://img.shields.io/badge/license-GPL--3.0--only-green)](./LICENSE)
@@ -79,13 +79,19 @@ flowchart LR
 
 ### 安装
 
-从 [npm](https://www.npmjs.com/package/@fhuang/opencode-feishu-remote) 安装：
+从 [GitHub Packages](https://github.com/huangfeng19820712/OpenCode-feishu-remote/pkgs/npm/opencode-feishu-remote) 安装（包为 Public，可匿名安装）：
 
 ```bash
-opencode plugin add @fhuang/opencode-feishu-remote@latest
+opencode plugin add @huangfeng19820712/opencode-feishu-remote@latest
 ```
 
-使用 `@latest` 安装后，OpenCode V2 会在启动时及每 24 小时自动检查、安装并重载新版本。裸名称 `@fhuang/opencode-feishu-remote` 与精确版本会被固定在当前版本，不会自动更新；需要手动更新时可执行 `opencode plugin update @fhuang/opencode-feishu-remote`，或用 `opencode plugin check` 检查是否有更新。
+如果 OpenCode 解析不到 scoped 包，在 `~/.npmrc` 里加一行 scope 映射后重试：
+
+```ini
+@huangfeng19820712:registry=https://npm.pkg.github.com
+```
+
+使用 `@latest` 安装后，OpenCode V2 会在启动时及每 24 小时自动检查、安装并重载新版本。裸名称 `@huangfeng19820712/opencode-feishu-remote` 与精确版本会被固定在当前版本，不会自动更新；需要手动更新时可执行 `opencode plugin update @huangfeng19820712/opencode-feishu-remote`，或用 `opencode plugin check` 检查是否有更新。
 
 本地开发时也可以直接把目录写进 `opencode.jsonc`。
 
@@ -136,7 +142,7 @@ OpenCode V2 默认在某个目录（location）闲置 **60 分钟**后卸载它�
 {
   "plugins": [
     {
-      "package": "@fhuang/opencode-feishu-remote",
+      "package": "@huangfeng19820712/opencode-feishu-remote",
       "options": {}
     }
   ]

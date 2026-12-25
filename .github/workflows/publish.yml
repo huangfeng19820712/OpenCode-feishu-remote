@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      packages: write
       id-token: write
     steps:
       - uses: actions/checkout@v4
@@ -41,5 +42,7 @@ jobs:
       - name: 运行测试
         run: bun test
 
-      - name: 发布到 npm
-        run: npm publish --access public
+      - name: 发布到 GitHub Packages
+        run: |
+          echo "//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}" >> ~/.npmrc
+          npm publish --access public --registry=https://npm.pkg.github.com

@@ -162,12 +162,12 @@
 
 ## 插件升级
 
-- OpenCode V2 自行负责插件更新，插件内不要再加升级检查或飞书升级提示。安装规格为 `name@latest`、版本范围或 Git 分支时，OpenCode 会在启动时及每 24 小时自动安装并重载；裸名称（`name`）与精确版本固定不动，只能通过 `opencode plugin check` / `opencode plugin update <name>`、TUI `/plugins` 或桌面端 Extensions 手动更新。因此 README 安装命令必须写 `@fhuang/opencode-feishu-remote@latest`。
+- OpenCode V2 自行负责插件更新，插件内不要再加升级检查或飞书升级提示。安装规格为 `name@latest`、版本范围或 Git 分支时，OpenCode 会在启动时及每 24 小时自动安装并重载；裸名称（`name`）与精确版本固定不动，只能通过 `opencode plugin check` / `opencode plugin update <name>`、TUI `/plugins` 或桌面端 Extensions 手动更新。因此 README 安装命令必须写 `@huangfeng19820712/opencode-feishu-remote@latest`。
 - 本地路径安装（`opencode plugin list` 显示 `local`，开发目录）不会参与自动更新，需要重启 OpenCode 服务加载新代码。
 
 ## 发布
 
-- npm 包名 `@fhuang/opencode-feishu-remote`（官方源）：<https://www.npmjs.com/package/@fhuang/opencode-feishu-remote>；版本以 `package.json` + `CHANGELOG.md` + git tag 三处一致为准。
+- npm 包名 `@huangfeng19820712/opencode-feishu-remote`（GitHub Packages，registry `https://npm.pkg.github.com`，包设为 Public）：<https://github.com/huangfeng19820712/OpenCode-feishu-remote/pkgs/npm/opencode-feishu-remote>；版本以 `package.json` + `CHANGELOG.md` + git tag 三处一致为准。
 - 首次发布用了 `npm stage publish`（npm 11.17 的暂存发布）：它会先建一个描述为 `Temporary package placeholder for staged publishing` 的 `0.0.0-stage` 版本占位，再靠 `npm stage approve` 转正。`npm view <pkg> dist-tags` 在转正前后差异很大，别把它当成版本配错。
 - 发布后 registry 写入与 CDN 只读副本有几分钟延迟；`npm stage list` 为空 + `dist-tags.latest` 已经是目标版本才算真正上线。
 - shields.io 的 `npm/v`、`npm/dm` 各自还有缓存/统计延迟（新包 `dm` 会显示 `package not found or too new`，一两天后才有数字），排查徽章“不正确”时先直接查 registry。

@@ -43,6 +43,8 @@ jobs:
         run: bun test
 
       - name: 发布到 GitHub Packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}" >> ~/.npmrc
           npm publish --access public --registry=https://npm.pkg.github.com

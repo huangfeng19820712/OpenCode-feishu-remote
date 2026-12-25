@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { secretsPath } from "./paths"
 
-export type ReceiverType = "open_id" | "user_id" | "union_id" | "email" | "chat_id"
+export type ReceiverType = "auto" | "open_id" | "user_id" | "union_id" | "email" | "chat_id"
 
 export interface PluginOptions {
   appId: string
@@ -18,13 +18,14 @@ export type LoadOptionsResult =
   | { ok: true; options: PluginOptions; path: string }
   | { ok: false; error: string; path: string }
 
-const RECEIVER_TYPES: readonly ReceiverType[] = ["open_id", "user_id", "union_id", "email", "chat_id"]
+const RECEIVER_TYPES: readonly ReceiverType[] = ["auto", "open_id", "user_id", "union_id", "email", "chat_id"]
 
 /** 独立凭据文件负责的字段，opencode.jsonc 的同名字段只作向后兼容的兜底。 */
 const SECRET_KEYS = ["appId", "appSecret", "receiverId", "receiverType", "logLevel"] as const
 
-/** 按接收者 ID 的常见前缀推断类型，减少手填 receiverType 的错误。 */
+/** 按接收者 ID 的常见前缀推断类型，减少手填 receiverType 的错误。空 ID 表示引导模式（采纳首个私聊发送者）。 */
 export function inferReceiverType(receiverId: string): ReceiverType {
+  if (receiverId.length === 0) return "auto"
   if (receiverId.startsWith("oc_")) return "chat_id"
   if (receiverId.startsWith("ou_")) return "open_id"
   if (receiverId.startsWith("on_")) return "union_id"
@@ -75,19 +76,29 @@ export function parseOptions(
   const missing = [
     appId.value ? null : "appId",
     appSecret.value ? null : "appSecret",
-    receiverId.value ? null : "receiverId",
   ].filter((item): item is string => item !== null)
   if (missing.length > 0) {
     return { ok: false, error: `缺少必填选项 ${missing.join("、")}（请在 ${credentialsHint} 中填写飞书应用凭据）` }
   }
 
+  // receiverId 可省略：省略时进入 auto 引导模式，绑定首个私聊发送者并回显其 open_id。
+  let resolvedReceiverId: string
   let resolvedType: ReceiverType
-  if (receiverType.value === undefined) {
-    resolvedType = inferReceiverType(receiverId.value!)
-  } else if ((RECEIVER_TYPES as readonly string[]).includes(receiverType.value)) {
-    resolvedType = receiverType.value as ReceiverType
+  if (receiverId.value === undefined) {
+    if (receiverType.value !== undefined && receiverType.value !== "auto") {
+      return { ok: false, error: `receiverType 为 ${receiverType.value} 时必须填写 receiverId（或改用 auto 引导模式）` }
+    }
+    resolvedReceiverId = ""
+    resolvedType = "auto"
   } else {
-    return { ok: false, error: `选项 receiverType 必须是 ${RECEIVER_TYPES.join("、")} 之一` }
+    resolvedReceiverId = receiverId.value
+    if (receiverType.value === undefined) {
+      resolvedType = inferReceiverType(resolvedReceiverId)
+    } else if ((RECEIVER_TYPES as readonly string[]).includes(receiverType.value)) {
+      resolvedType = receiverType.value as ReceiverType
+    } else {
+      return { ok: false, error: `选项 receiverType 必须是 ${RECEIVER_TYPES.join("、")} 之一` }
+    }
   }
 
   const resolvedBaseUrl = (baseUrl.value ?? "https://open.feishu.cn").replace(/\/+$/, "")
@@ -105,7 +116,7 @@ export function parseOptions(
     options: {
       appId: appId.value!,
       appSecret: appSecret.value!,
-      receiverId: receiverId.value!,
+      receiverId: resolvedReceiverId,
       receiverType: resolvedType,
       baseUrl: resolvedBaseUrl,
       logLevel: level as PluginOptions["logLevel"],

@@ -2,6 +2,13 @@
 
 本文件记录 opencode-feishu-remote 各版本的变更内容，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.3.7] - 2026-12-25
+
+### 新增
+
+- 新增接收者引导模式：`receiverId` 可省略（或显式 `receiverType: "auto"`），插件自动采纳首个私聊发送者为接收者，并在聊天中回显其 `open_id`，方便固化到凭据文件。
+- `email` 解析 open_id 失败时不再拒绝所有消息，降级为采纳首个私聊发送者（同引导模式），TUI 状态显示警告。
+
 ## [1.3.6] - 2026-12-24
 
 ### 新增

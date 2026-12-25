@@ -10,6 +10,7 @@ describe("插件凭据解析", () => {
     expect(inferReceiverType("oc_123")).toBe("chat_id")
     expect(inferReceiverType("a@b.com")).toBe("email")
     expect(inferReceiverType("12345")).toBe("user_id")
+    expect(inferReceiverType("")).toBe("auto")
   })
 
   test("展开环境变量并规范 baseUrl", () => {
@@ -33,6 +34,28 @@ describe("插件凭据解析", () => {
     expect(parsed.ok).toBe(false)
     if (parsed.ok) return
     expect(parsed.error).toContain("appSecret")
+  })
+
+  test("省略 receiverId 时进入 auto 引导模式", () => {
+    const parsed = parseOptions({ appId: "cli_x", appSecret: "secret" })
+    expect(parsed.ok).toBe(true)
+    if (!parsed.ok) return
+    expect(parsed.options.receiverId).toBe("")
+    expect(parsed.options.receiverType).toBe("auto")
+  })
+
+  test("显式 auto 类型允许省略 receiverId", () => {
+    const parsed = parseOptions({ appId: "cli_x", appSecret: "secret", receiverType: "auto" })
+    expect(parsed.ok).toBe(true)
+    if (!parsed.ok) return
+    expect(parsed.options.receiverType).toBe("auto")
+    expect(parsed.options.receiverId).toBe("")
+  })
+
+  test("指定非 auto 类型但缺少 receiverId 时报错", () => {
+    const parsed = parseOptions({ appId: "cli_x", appSecret: "secret", receiverType: "email" })
+    expect(parsed.ok).toBe(false)
+    if (parsed.ok) return
     expect(parsed.error).toContain("receiverId")
   })
 

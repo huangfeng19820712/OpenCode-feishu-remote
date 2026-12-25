@@ -113,13 +113,22 @@ OpenCode V2 默认在某个目录（location）闲置 **60 分钟**后卸载它�
 {
   "appId": "cli_xxx",                   // 飞书机器人/智能体的APP ID
   "appSecret": "xxx",                   // 飞书机器人/智能体的密钥
-  "receiverId": "ngc1300@example.com",  // 你的飞书账号设置的邮箱，支持 `open_id`、`user_id`、`union_id`、`email`、`chat_id`
-  "receiverType": "email",              // 上面receiverId的类型，支持 `open_id`、`user_id`、`union_id`、`email`、`chat_id`
+  "receiverId": "ngc1300@example.com",  // 你的飞书账号设置的邮箱，支持 `open_id`、`user_id`、`union_id`、`email`、`chat_id`；可省略
+  "receiverType": "email",              // 上面receiverId的类型，支持 `auto`、`open_id`、`user_id`、`union_id`、`email`、`chat_id`
   "logLevel": "info"                    // 日志级别
 }
 ```
 
 字段值支持 `${ENV_NAME}` 形式的环境变量展开。
+
+**不知道自己的 open_id？用引导模式（`auto`）**：省略 `receiverId`（或显式填 `"receiverType": "auto"`），给机器人发一条私聊消息，插件会自动把首个私聊发送者绑定为接收者，并在聊天里回显你的 `open_id`。拿到后建议固化到凭据文件：
+
+```jsonc
+{
+  "receiverId": "ou_xxx",
+  "receiverType": "open_id"
+}
+```
 
 `opencode.jsonc` 里只需要声明插件本身；`options` 可留空，或只保留非敏感选项（如 `baseUrl`）：
 
@@ -141,7 +150,7 @@ OpenCode V2 默认在某个目录（location）闲置 **60 分钟**后卸载它�
 > [!NOTE]
 > 大多数正常情况下，使用Email就可以。
 
-更换 `appId` 后插件会自动清理旧的 `open_id` 与 `chat_id`；`email` 解析失败时插件会拒绝所有消息并在 TUI 状态里显示错误，不会把首个陌生私聊当成配置用户。
+更换 `appId` 后插件会自动清理旧的 `open_id` 与 `chat_id`；`email` 解析失败时插件会降级为采纳首个私聊发送者（同 `auto` 引导模式），并在 TUI 状态里显示警告。若担心绑定前被陌生人私聊抢绑，建议直接用 `open_id` 固化配置。
 
 > [!WARNING]
 > 首次正常配置无需额外操作；但如果在**同一个 `appId`** 下更换接收者（修改 `receiverId`、`receiverType` 或邮箱，也就是不更换飞书机器人/智能体的情况下，只是换了个机器人/智能体的用户），状态文件里的 `receiverOpenId` 与 `lastChatId` 不会自动清理：旧接收者仍可能被当成配置用户并继续收到消息，新接收者可能被拒绝。

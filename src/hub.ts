@@ -327,6 +327,8 @@ export class Hub {
   /** 本次监听开始时刻（飞书时间轴，ms）；早于它产生的消息与卡片回调一律丢弃。 */
   private inboundSince?: number
   private runtimeError?: { message: string; at: number }
+  /** 邮箱解析 open_id 失败后置真：降级为采纳首个私聊发送者（auto 引导模式）。 */
+  private emailFallback = false
   private subscriptions: AbortController[] = []
   private ticker?: ReturnType<typeof setInterval>
   private disposer?: ReturnType<typeof setTimeout>
@@ -817,9 +819,10 @@ export class Hub {
     if (this.client) this.client.chatID = undefined
   }
 
-  /** 邮箱类型时预先解析本应用的 open_id；解析失败则拒绝所有消息，不再接受首个私聊。 */
+  /** 邮箱类型时预先解析本应用的 open_id；解析失败则降级为采纳首个私聊发送者，并在采纳时回显 open_id。 */
   private async resolveReceiverIdentity(): Promise<void> {
     if (!this.client || !this.options) return
+    this.emailFallback = false
     if (this.options.receiverType !== "email" || this.state.receiverOpenId) return
     try {
       const openID = await this.client.resolveOpenIdByEmail(this.options.receiverId)
@@ -828,12 +831,14 @@ export class Hub {
         logInfo(`已解析接收者 open_id：${openID}`)
         return
       }
-      const message = "邮箱没有对应的 open_id：请检查接收者邮箱，或改用 open_id 配置"
+      this.emailFallback = true
+      const message = "邮箱没有对应的 open_id：将采纳首个私聊发送者为接收者；也可检查接收者邮箱，或改用 open_id 配置固化"
       this.runtimeError = { message, at: Date.now() }
       this.emitStatus()
       logWarn(message)
     } catch (error) {
-      const message = `解析接收者 open_id 失败：${errorMessage(error)}（请检查 contact 权限或改用 open_id）`
+      this.emailFallback = true
+      const message = `解析接收者 open_id 失败：${errorMessage(error)}（将采纳首个私聊发送者为接收者；请检查 contact 权限，或改用 open_id 配置固化）`
       this.runtimeError = { message, at: Date.now() }
       this.emitStatus()
       logWarn(message)
@@ -2353,12 +2358,22 @@ export class Hub {
       logInfo(`忽略重复投递的消息 ${message.messageID}`)
       return
     }
+    const firstAdoption = this.state.receiverOpenId === undefined
     if (message.senderOpenID && this.state.receiverOpenId !== message.senderOpenID) {
       this.persist({ receiverOpenId: message.senderOpenID })
     }
     if (message.chatID && this.state.lastChatId !== message.chatID) {
       this.persist({ lastChatId: message.chatID })
       if (this.client) this.client.chatID = message.chatID
+    }
+    // 首次采纳接收者时回显 open_id，方便用户固化到凭据文件（auto 引导模式的核心体验）。
+    if (firstAdoption && message.senderOpenID) {
+      logInfo(`已采纳首个私聊发送者为接收者：${message.senderOpenID}`)
+      await this.sendText(
+        `✅ 已绑定你为接收者。\n你的 open_id：${message.senderOpenID}\n` +
+        `建议在凭据文件中固化，避免换设备或清状态后绑错人：\n` +
+        `"receiverId": "${message.senderOpenID}",\n"receiverType": "open_id"`,
+      )
     }
     if (
       message.messageType
@@ -2515,6 +2530,9 @@ export class Hub {
     }
     const type = this.options?.receiverType
     switch (type) {
+      case "auto":
+        // 引导模式：尚未绑定接收者时，采纳首个私聊发送者。
+        return message.chatType === "p2p"
       case "open_id":
         return message.senderOpenID === this.options?.receiverId
       case "user_id":
@@ -2524,8 +2542,9 @@ export class Hub {
       case "chat_id":
         return message.chatID === this.options?.receiverId
       default:
-        // 邮箱配置尚未解析出本应用 open_id 时拒绝，避免把首个陌生私聊当成配置用户。
-        if (type === "email" && !this.state.receiverOpenId) return false
+        // 邮箱配置尚未解析出本应用 open_id 且未降级时拒绝，避免把首个陌生私聊当成配置用户；
+        // 解析失败（emailFallback）后降级为采纳首个私聊发送者。
+        if (type === "email" && !this.state.receiverOpenId && !this.emailFallback) return false
         return message.chatType === "p2p"
     }
   }

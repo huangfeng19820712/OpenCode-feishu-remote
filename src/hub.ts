@@ -645,6 +645,7 @@ export class Hub {
   /** 同步判断会话是否在推送范围内；用于事件处理的快速门禁。 */
   private sessionInPushScope(sessionID: string): boolean {
     const scope = this.getConfig().mirror.sessions
+    if (scope === "none") return false
     if (scope === "all") return true
     if (scope === "focus") return sessionID === this.state.focusSessionID
     const cached = this.sessions.get(sessionID)?.info
@@ -1960,6 +1961,7 @@ export class Hub {
     const sessionID = String(data.sessionID ?? "")
     if (!sessionID) return
     const scope = this.getConfig().mirror.sessions
+    if (scope === "none") return
     if (scope === "focus" && sessionID !== this.state.focusSessionID) return
     if (scope === "root" && data.parentID) return
     const info = await this.getSessionInfo(sessionID, true)
@@ -2689,6 +2691,7 @@ export class Hub {
 
   private inScope(info: SessionInfoLike): boolean {
     const config = this.getConfig()
+    if (config.mirror.sessions === "none") return false
     if (config.mirror.sessions === "all") return true
     if (config.mirror.sessions === "focus") return info.id === this.state.focusSessionID
     // root 范围只排除子会话，不按工作区过滤：用户明确不需要跨项目过滤。

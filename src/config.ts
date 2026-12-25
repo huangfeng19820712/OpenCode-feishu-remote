@@ -4,7 +4,7 @@ import { configPath } from "./paths"
 export interface RemoteConfig {
   /** 镜像哪些会话的消息：仅焦点、所有根会话、所有会话（含子代理）。 */
   mirror: {
-    sessions: "focus" | "root" | "all"
+    sessions: "focus" | "root" | "all" | "none"
     /** 本地 TUI 的输入是否也发到飞书。 */
     localUserMessages: boolean
     /** 过程卡是否展示思考。 */
@@ -165,7 +165,7 @@ export function mergeConfig(input: unknown): RemoteConfig {
 
   return {
     mirror: {
-      sessions: oneOf(mirror.sessions, ["focus", "root", "all"] as const, d.mirror.sessions),
+      sessions: oneOf(mirror.sessions, ["focus", "root", "all", "none"] as const, d.mirror.sessions),
       localUserMessages: bool(mirror.localUserMessages, d.mirror.localUserMessages),
       reasoning: bool(mirror.reasoning, d.mirror.reasoning),
       reasoningMaxLines: int(mirror.reasoningMaxLines, d.mirror.reasoningMaxLines, 1, 200),

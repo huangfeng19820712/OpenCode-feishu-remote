@@ -34,7 +34,7 @@ function fakeHub(native: string[] = ["review", "init"]) {
     thinkingExpanded: { value: true, overridden: false },
     toolsExpanded: { value: true, overridden: false },
   }
-  let pushScope: { value: "focus" | "root" | "all"; overridden: boolean } = { value: "root", overridden: false }
+  let pushScope: { value: "focus" | "root" | "all" | "none"; overridden: boolean } = { value: "root", overridden: false }
   let errorAlerts = true
   const hub = {
     sendText: async (text: string) => {
@@ -75,7 +75,7 @@ function fakeHub(native: string[] = ["review", "init"]) {
       cardOptions[key] = { value: mode === "on", overridden: mode !== "auto" }
     },
     pushScope: () => pushScope,
-    setPushScope: (mode: "focus" | "root" | "all" | "auto") => {
+    setPushScope: (mode: "focus" | "root" | "all" | "none" | "auto") => {
       calls.pushModes.push(mode)
       pushScope = mode === "auto"
         ? { value: "root", overridden: false }
@@ -409,6 +409,15 @@ describe("飞书指令路由", () => {
     expect(calls.pushModes).toEqual(["focus", "root", "auto"])
   })
 
+  test("/push 静音与 off 切到不推送", async () => {
+    const { hub, calls } = fakeHub()
+    await handleCommand(hub, "/push 静音", message)
+    await handleCommand(hub, "/push off", message)
+    expect(calls.pushModes).toEqual(["none", "none"])
+    expect(calls.replies[0]).toContain("不推送（静音）")
+    expect(calls.replies[0]).toContain("状态文件覆盖")
+  })
+
   test("/push 前缀有歧义时只列候选", async () => {
     const { hub, calls } = fakeHub()
     await handleCommand(hub, "/push a", message)
@@ -423,7 +432,7 @@ describe("飞书指令路由", () => {
     await handleCommand(hub, "/push everything", message)
     expect(calls.pushModes).toEqual([])
     expect(calls.replies[0]).toContain("未知的推送范围")
-    expect(calls.replies[0]).toContain("/push [focus|root|all|auto]")
+    expect(calls.replies[0]).toContain("/push [focus|root|all|none|auto]")
   })
 
   test("/history 支持唯一前缀并透传回显", async () => {

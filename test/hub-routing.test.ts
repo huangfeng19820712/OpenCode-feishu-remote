@@ -316,6 +316,16 @@ describe("镜像范围", () => {
     expect((hub as any).inScope({ id: "ses_a", location: { directory: dirA } })).toBe(true)
     expect((hub as any).inScope({ id: "ses_b", location: { directory: dirB } })).toBe(false)
   })
+
+  test("none 范围不镜像任何会话", () => {
+    const { hub } = makeHub({ focusSessionID: "ses_a", workspaceDirectory: dirB })
+    const config = { ...DEFAULT_CONFIG, mirror: { ...DEFAULT_CONFIG.mirror, sessions: "none" as const } }
+    ;(hub as any).getConfig = () => config
+
+    expect((hub as any).inScope({ id: "ses_a", location: { directory: dirA } })).toBe(false)
+    expect((hub as any).inScope({ id: "ses_b", location: { directory: dirB } })).toBe(false)
+    expect((hub as any).sessionInPushScope("ses_a")).toBe(false)
+  })
 })
 
 describe("工作区选择器", () => {

@@ -114,6 +114,11 @@ const PUSH_ALIASES: Record<string, PushMode> = {
   all: "all",
   全部: "all",
   所有: "all",
+  none: "none",
+  静音: "none",
+  不推送: "none",
+  off: "none",
+  关: "none",
   auto: "auto",
   default: "auto",
   自动: "auto",
@@ -127,7 +132,7 @@ const SESSIONS_ALL_ALIASES: Record<string, true> = {
   所有: true,
 }
 
-const PUSH_USAGE = "用法：/push [focus|root|all|auto]"
+const PUSH_USAGE = "用法：/push [focus|root|all|none|auto]"
 
 /** /alert 的取分别名；关闭后错误仍完整写入本地日志。 */
 const ALERT_MODE_ALIASES: Record<string, boolean> = {

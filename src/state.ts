@@ -7,13 +7,14 @@ import { statePath } from "./paths"
 export const CARD_OPTION_KEYS = ["progress", "thinking", "tools", "thinkingExpanded", "toolsExpanded"] as const
 export type CardOptionKey = (typeof CARD_OPTION_KEYS)[number]
 
-/** 推送范围：仅焦点、所有根会话、所有会话；未设置时跟随行为配置。 */
-export const MIRROR_SCOPES = ["focus", "root", "all"] as const
+/** 推送范围：仅焦点、所有根会话、所有会话、静默不推送；未设置时跟随行为配置。 */
+export const MIRROR_SCOPES = ["focus", "root", "all", "none"] as const
 export type MirrorScope = (typeof MIRROR_SCOPES)[number]
 export const MIRROR_SCOPE_LABELS: Record<MirrorScope, string> = {
   focus: "仅焦点会话",
   root: "所有根会话",
   all: "所有会话（含子代理）",
+  none: "不推送（静音）",
 }
 
 export interface RemoteState {

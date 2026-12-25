@@ -156,13 +156,14 @@ export const BUILTIN_HELP: BuiltinHelp[] = [
   },
   {
     name: "push",
-    usage: "/push [focus|root|all|auto]",
-    summary: "推送范围：仅焦点、所有根会话或全部会话；auto 恢复行为配置",
+    usage: "/push [focus|root|all|none|auto]",
+    summary: "推送范围：仅焦点、所有根会话、全部会话或静音；auto 恢复行为配置",
     details: [
       "控制哪些会话的事件会被镜像到飞书：",
       "- `focus`（焦点/仅焦点/only）：只推送焦点会话；切换后会清理其它会话在插件内存中的进度与待处理交互，重新放开不回放历史。",
       "- `root`（根/根会话）：所有根会话，不限工作区，排除子代理。",
       "- `all`（全部/所有）：所有会话，包括子代理。",
+      "- `none`（静音/不推送/off）：所有会话都不推送，飞书端只出不进——仍可发文本、用指令驱动会话，但收不到进度卡、结果与权限/提问提醒。",
       "- `auto`（自动/默认/跟随）：清除状态文件覆盖，跟随行为配置 `mirror.sessions`。",
       "覆盖值保存在状态文件 `mirrorSessions`，全局生效；支持中文取值与唯一前缀。",
     ],

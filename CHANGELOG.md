@@ -2,6 +2,12 @@
 
 本文件记录 opencode-feishu-remote 各版本的变更内容，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.4.0] - 2026-12-25
+
+### 新增
+
+- `/push` 新增 `none`（静音/不推送/off）范围：所有会话都不再镜像到飞书，进度卡、结果通知与权限/提问提醒全部静默，但飞书端仍可发文本、用指令驱动会话（只出不进）；行为配置 `mirror.sessions` 同样支持 `none`。
+
 ## [1.3.7] - 2026-12-25
 
 ### 新增
